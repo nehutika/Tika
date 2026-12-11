@@ -55,7 +55,7 @@
     "Editar perfil": "Edit profile", "Compartir perfil": "Share profile", "Posts": "Posts", "Reposts": "Reposts", "Guardados": "Saved",
     "Solo tú ves tus guardados.": "Only you can see your saved posts.", "Nada por aquí": "Nothing here", "Nada por aquí todavía.": "Nothing here yet.",
     "Perfil no encontrado": "Profile not found", "Cuenta privada": "Private account", "Sigue a esta persona para ver sus publicaciones.": "Follow this person to see their posts.",
-    "Sin publicaciones": "No posts", "Bloqueaste a esta persona": "You blocked this person", "Desbloquéala para volver a ver sus publicaciones.": "Unblock them to see their posts again.",
+    "Sin publicaciones": "No posts", "Sin videos": "No videos", "Sin reposts": "No reposts", "Bloqueaste a esta persona": "You blocked this person", "Desbloquéala para volver a ver sus publicaciones.": "Unblock them to see their posts again.",
     "Cargando…": "Loading…", "Solicitudes": "Requests", "No hay solicitudes.": "No requests.", "Aceptar": "Accept", "Rechazar": "Decline",
     "Sin novedades por ahora. Los me gusta, comentarios y tickets llegan pronto.": "Nothing new for now. Likes, comments and tickets are coming soon.",
     "Desliza para actualizar": "Pull to refresh", "Suelta para actualizar": "Release to refresh", "Actualizando…": "Refreshing…",
