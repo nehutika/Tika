@@ -68,7 +68,7 @@
     "Publicar como publicación": "Post as a new post", "Se publica en tu perfil con la publicación original debajo.": "It is published on your profile with the original post below.",
     "Escribe tu respuesta arriba.": "Write your reply above.", "Publicado como publicación": "Posted as a new post", "Publicación no disponible": "Post not available",
     // paneles
-    "Cerrar": "Close", "Cancelar": "Cancel", "Publicación": "Post", "Video": "Video", "Opciones": "Options",
+    "Cerrar": "Close", "Cancelar": "Cancel", "Publicación": "Post", "Video": "Video", "Opciones": "Options", "Borrar comentario": "Delete comment", "Denunciar comentario": "Report comment", "Escribe aquí el código de 6 dígitos que viene en el correo.": "Enter the 6-digit code from the email here.",
     "¿Qué quieres compartir?": "What do you want to share?", "Descripción del video": "Video description",
     "Elegir video de la galería": "Choose a video from your gallery", "Elegir foto de la galería": "Choose a photo from your gallery",
     "Vertical, máximo 3 minutos y 50 MB.": "Vertical, maximum 3 minutes and 50 MB.", "Foto opcional.": "Photo optional.", "Publicar": "Post",
@@ -154,6 +154,8 @@
 
   // Frases con partes que cambian (números, nombres, horas)
   var PAT = [
+    [/^Ver 1 respuesta más$/, "View 1 more reply"],
+    [/^Ver (\d+) respuestas más$/, "View $1 more replies"],
     [/^Solicitudes \((\d+)\)$/, function (m, a) { return "Requests (" + a + ")"; }],
     [/^(\d+) denuncia\(s\) · (.*)$/, function (m, a, b) { return a + " report(s) · " + b; }],
     [/^(.*) · Tienes (\d+)$/, function (m, a, b) { return a + " · You have " + b; }],
