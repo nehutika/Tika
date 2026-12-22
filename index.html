@@ -229,6 +229,34 @@ button{-webkit-user-select:none;user-select:none}img{-webkit-user-drag:none}
 .acts button{min-height:40px;padding:6px 4px}.ib{min-width:44px;min-height:44px}.btn{min-height:44px}.fb{min-height:32px}
 nav button{padding-top:11px;padding-bottom:10px}
 .post p{line-height:1.45}.erow{padding:12px 14px}.who{gap:10px}
+/* v27 · mensajes, notificaciones, videos de a uno y botones juntos */
+main.reels{scroll-snap-type:y mandatory;overscroll-behavior-y:contain}
+.vid{scroll-snap-align:start;scroll-snap-stop:always}
+.acts{justify-content:flex-start;gap:16px}.acts button{min-width:0;gap:4px;font-variant-numeric:tabular-nums}.acts [data-r="ticket"]{margin-left:auto}
+.ibx-h{display:flex;align-items:center;gap:6px}.ibx-h b{flex:1;font-size:22px;letter-spacing:-.02em}
+.sbx{background:var(--bg);border:0;border-radius:14px;padding:12px 14px}
+.ibx-t{font-size:17px;margin-top:6px}
+.crow,.nrow{display:flex;align-items:center;gap:14px;width:100%;padding:8px 0;border:0;background:none;text-align:left;color:var(--ink);font:inherit}
+.crow .av{width:56px;height:56px;font-size:22px}.crow .cb{flex:1;min-width:0;display:grid}.crow .cb b{font-size:15px;font-weight:500}.crow .cb b.unr{font-weight:800}
+.crow .pv{display:block;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.crow .pv.bold{color:var(--ink);font-weight:700}.crow .pv .i{width:14px;height:14px;vertical-align:-2px}
+.udot{width:10px;height:10px;border-radius:50%;background:#4C5BFF;flex:none;display:inline-block}
+.nrow{gap:12px;padding:10px 0}.nrow .av{width:48px;height:48px}.nrt{flex:1;min-width:0;line-height:1.35}.nrt small{color:var(--mute);display:inline}.nrow.unr .nrt{font-weight:600}
+.nth{width:48px;height:48px;border-radius:8px;object-fit:cover;flex:none}.nrow .chev{color:var(--mute);display:inline-flex;transform:rotate(180deg)}
+.stk2{position:relative;width:52px;height:48px;flex:none}.stk2 .av{position:absolute;width:36px;height:36px;border:2px solid var(--card);box-sizing:content-box}.stk2 .av:nth-child(2){right:0;bottom:0}
+.shrow{display:flex;align-items:center;gap:12px}.shrow .av{width:44px;height:44px}
+.chh{display:flex;align-items:center;gap:4px}.chn{flex:1;min-width:0;display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left}.chn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cinp{background:var(--bg);border:1px solid var(--line);border-radius:28px;padding:5px 6px;gap:2px}
+.cinp input#ct{flex:1;min-width:0;border:0;background:none;padding:8px 6px;font-size:15px;border-radius:0}
+.cinp .ib{min-width:38px;min-height:38px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;padding:0}
+.cinp #ccam{background:#4C5BFF;color:#fff}.cinp #cx{width:auto;border-radius:20px;min-height:38px;padding:0 14px;display:grid;place-items:center}
+.cinp [hidden]{display:none!important}
+.qt{display:grid;text-align:left;border:0;border-left:3px solid rgba(255,255,255,.75);background:rgba(0,0,0,.1);border-radius:8px;padding:4px 8px;margin-bottom:4px;color:inherit;font:inherit;font-size:12.5px;width:100%}
+.qt b{font-size:12px}.qt span{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bb:not(.me) .qt{border-left-color:var(--acc)}
+.pcard{display:flex;gap:10px;align-items:center;border:0;background:rgba(0,0,0,.07);border-radius:12px;padding:6px;width:250px;max-width:100%;text-align:left;color:inherit;font:inherit}
+.pcard img{width:54px;height:54px;border-radius:8px;object-fit:cover;flex:none}.pci{display:grid;min-width:0}.pci span{opacity:.88;font-size:13px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ml.hasbg .empty{background:var(--card);border-radius:12px;padding:8px 12px;align-self:center}
+.bgg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.bgs{aspect-ratio:1;border-radius:14px;border:2px solid var(--line);position:relative;overflow:hidden;padding:0}
+.bgp .bgs span{position:absolute;bottom:0;left:0;right:0;font-size:10px;background:rgba(0,0,0,.5);color:#fff;padding:1px 0}
 </style>
 </head>
 <body>

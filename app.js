@@ -2,6 +2,7 @@ let cmReply=null,cmOpen=new Set(),cmPid=null,lpDone=false,lp=null,fmap={},onBack
 const SBU="https://dwtscjuueknglaxwkvqb.supabase.co",SBK="sb_publishable_9rNKRbcBWuhxsql7BXNlxg_CnGBqqpN",sb=supabase.createClient(SBU,SBK);
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const P={plus:'<path d="M12 5v14M5 12h14"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 7l9 6 9-6"/>',home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',vid:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 9l4 3-4 3z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',l:'<path d="M7 10v11H4V10zM7 10l4-7h1.5l-.8 5H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 19H7"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',back:'<path d="M15 5l-7 7 7 7"/>',chk:'<path d="M5 12.5l4.5 4.5L19 7"/>',send:'<path d="M12 19V5M5 12l7-7 7 7"/>',d:'<path d="M7 14V3H4v11zM7 14l4 7h1.5l-.8-5H19a2 2 0 002-2.3l-1.2-7A2 2 0 0017.8 5H7"/>',c:'<path d="M4 5h16v11H9l-5 4z"/>',r:'<path d="M17 3l4 4-4 4M21 7H8a4 4 0 00-4 4M7 21l-4-4 4-4M3 17h13a4 4 0 004-4"/>',s:'<path d="M6 3h12v18l-6-4-6 4z"/>',tk:'<path d="M4 6h16a1 1 0 011 1v3a2 2 0 000 4v3a1 1 0 01-1 1H4a1 1 0 01-1-1v-3a2 2 0 000-4V7a1 1 0 011-1z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',bell:'<path d="M6 17v-6a6 6 0 0112 0v6l2 2H4z"/><path d="M10 21a2 2 0 004 0"/>',sl:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>',dots:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',stk:'<path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v8l-6 6H6a2 2 0 01-2-2z"/><path d="M14 20v-4a2 2 0 012-2h6"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/>'};
+P.cam='<path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>';
 const ic=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
 let me=null,tab=0,mode="in",cmode="p",io=null,ptab=0,lastErr="",cache={},pc={},vmap={},chat=null,rtc=null,rec=null,csig=new Map(),tiersC=null,isMod=false,pmap={},cmeta={},rmap={},rpt=null;
 const T=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(T.h);T.h=setTimeout(()=>t.classList.remove("on"),2800)};
@@ -9,7 +10,9 @@ const er=(m,ok)=>{const e=$("#er");if(e){e.className="er"+(ok?" ok":"");e.textCo
 const ERR=e=>{const m=(e&&e.message)||"";if(/Invalid login/i.test(m))return"Email o contraseña incorrectos.";if(/already registered/i.test(m))return"Ese email ya tiene una cuenta.";if(/not confirmed/i.test(m))return"Confirma tu email primero (revisa tu correo).";if(/underage/.test(m))return"Debes tener 16 años o más para registrarte.";if(e&&e.code==="23505")return"Ese nombre de usuario ya está en uso.";if(e&&e.code==="23514")return"Usuario inválido: 3 a 20 caracteres, con letras, números, punto, guion o guion bajo.";if(/Failed to fetch|NetworkError|Load failed|network request failed/i.test(m))return"Sin conexión. Revisa tu internet e inténtalo de nuevo.";if(/rate_limit/.test(m))return"Estás haciendo eso muy rápido. Espera un momento y vuelve a intentar.";if(/spam_repeat/.test(m))return"Ya enviaste ese mismo texto varias veces. Espera un poco.";if(/blocked_word/.test(m))return"Tu texto tiene palabras que no están permitidas en tika.";if(/no_tickets/.test(m))return"No te quedan tickets de ese tipo. Compra más con el botón de ticket de arriba.";if(/own_post/.test(m))return"No puedes donar a tu propia publicación.";if(/post_not_found/.test(m))return"No se encontró la publicación.";if(/test_off/.test(m))return"Las compras de prueba están desactivadas.";if(/list_hidden/.test(m))return"Esta persona no muestra esa lista.";if(/row-level security/i.test(m))return"No tienes permiso para hacer eso. Si tu cuenta fue suspendida, escribe a soporte desde Ajustes.";return m||"Ocurrió un error. Intenta de nuevo."};
 const LG=()=>(window.I18N&&I18N.lang)||"es",langBtn=()=>`<button class="lnk" data-lang="${LG()==="en"?"es":"en"}" translate="no">${LG()==="en"?"Español":"English"}</button>`;
 const rel=d=>{const s=(Date.now()-new Date(d))/1e3,f=new Intl.RelativeTimeFormat(LG()==="en"?"en":"es",{numeric:"auto"});if(s<60)return LG()==="en"?"now":"ahora";if(s<3600)return f.format(-Math.floor(s/60),"minute");if(s<86400)return f.format(-Math.floor(s/3600),"hour");if(s<604800)return f.format(-Math.floor(s/86400),"day");return new Date(d).toLocaleDateString(LG()==="en"?"en-US":"es-AR",{day:"numeric",month:"short",year:"numeric"})};
-const redir=()=>location.origin+location.pathname;
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const SITE="https://tikaaa.com/";
+const redir=()=>NATIVE?SITE:location.origin+location.pathname;
 
 /* ---------- Ingreso y registro ---------- */
 function authView(){pre="";stopMail();$("#app").innerHTML=`<div class="auth"><h1>tika</h1><div class="seg"><button data-m="in" class="${mode==="in"?"on":""}">Ingresar</button><button data-m="up" class="${mode==="up"?"on":""}">Crear cuenta</button></div><input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Contraseña (mínimo 8)" autocomplete="${mode==="in"?"current-password":"new-password"}">${mode==="up"?'<small class="u">Al crear tu cuenta aceptas los <button class="tg" data-set="terms">términos y condiciones</button> y la <button class="tg" data-set="privacy">política de privacidad</button>.</small>':""}<div id="cf"></div><p class="er" id="er"></p><button class="btn" id="go">${mode==="in"?"Ingresar":"Crear cuenta"}</button>${GOOGLE_LOGIN?'<button class="btn ghost" id="gg">Continuar con Google</button>':""}${mode==="in"?'<button class="lnk" id="fg">Olvidé mi contraseña</button>':""}${langBtn()}</div>`;initCaptcha()}
@@ -83,7 +86,7 @@ async function fetchPosts0(f){const{data,error}=await f(sb.from("posts").select(
 const avUrl=p=>{let u=sb.storage.from("avatars").getPublicUrl(p).data.publicUrl;if(avBust&&me&&p===me.avatar_path&&u.indexOf("?")<0)u+="?v="+avBust;return u};
 const GR=["#FF4D6A,#FFB36B","#2F6BDB,#8FD3FF","#10B5A0,#9BE7A5","#F5A524,#FF6B6B","#E8590C,#FFD166"];
 const ava=(u,big)=>{const n=u.display_name||"?",c="av"+(big?" big":"");return u.avatar_path?`<img class="${c}" src="${esc(avUrl(u.avatar_path))}" alt="">`:`<span class="${c}" style="background:linear-gradient(135deg,${GR[(n.charCodeAt(0)+n.length)%GR.length]})">${esc(n[0])}</span>`};
-const AM={like:["l","likes","Me gusta"],dislike:["d","dislikes","No me gusta"],comment:["c","comments","Comentarios"],repost:["r","reposts","Repostear"],save:["s",null,"Guardar"],ticket:["tk","tickets","Donar ticket"]};
+const AM={like:["l","likes","Me gusta"],dislike:["d","dislikes","No me gusta"],comment:["c","comments","Comentarios"],repost:["r","reposts","Repostear"],save:["s",null,"Guardar"],send:["send",null,"Enviar"],ticket:["tk","tickets","Donar ticket"]};
 const act=(p,k)=>{const[i,n,a]=AM[k],on=k==="repost"?p.rp:k==="save"?p.sv:p.mine===k;return `<button data-r="${k}" data-p="${p.id}" class="${on?"on":""}" aria-label="${a}">${ic(i)}${n?Number(p.c[n]||0):""}</button>`};
 const fmt=t=>esc(t).replace(/(^|[^\p{L}\p{N}_&])#([\p{L}\p{N}_]{2,30})/gu,'$1<button class="tg" data-s="#$2">#$2</button>').replace(/(^|[^\w@])@([A-Za-z0-9_-][A-Za-z0-9._-]{1,18}[A-Za-z0-9_-])/g,'$1<button class="tg" data-un="$2">@$2</button>');
 const errV=()=>`<div class="empty"><b>No se pudo cargar</b>${esc(lastErr)}<br><br><button class="btn" data-rt="1">Reintentar</button></div>`;
@@ -93,7 +96,7 @@ const fbtn=(id,u)=>id===me.id||fmap[id]?"":`<button class="fb" data-f="${id}" da
 async function loadFollows(){const{data}=await sb.from("follows").select("following,status").eq("follower",me.id);fmap={};(data||[]).forEach(r=>fmap[r.following]=r.status)}
 function card(p){if(p.isRep)return repCard(p);pmap[p.id]=p;const u=p.profiles||{},av=ava(u);
   const md=!p.url?"":p.kind==="video"?`<video class="ph v" src="${p.url}" poster="${p.thumb||""}" controls playsinline preload="none"></video>`:`<img class="ph" src="${p.url}" alt="" loading="lazy" decoding="async">`;
-  return `<article class="post" data-pid="${p.id}" data-a="${p.author}"><div class="who"><button class="wb" data-u="${p.author}">${av}<b>${esc(u.display_name)}</b></button>${fbtn(p.author,u)}<small>${rel(p.created_at)}${p.edited_at?" · editado":""}</small><button class="mb" data-pm="${p.id}" aria-label="Más opciones">${ic("dots")}</button></div>${p.body?`<p>${fmt(p.body)}</p>`:""}${md}${qbox(p)}<div class="acts">${["like","dislike","comment","repost","save","ticket"].filter(k=>k!=="ticket"||p.author!==me.id).map(k=>act(p,k)).join("")}</div></article>`}
+  return `<article class="post" data-pid="${p.id}" data-a="${p.author}"><div class="who"><button class="wb" data-u="${p.author}">${av}<b>${esc(u.display_name)}</b></button>${fbtn(p.author,u)}<small>${rel(p.created_at)}${p.edited_at?" · editado":""}</small><button class="mb" data-pm="${p.id}" aria-label="Más opciones">${ic("dots")}</button></div>${p.body?`<p>${fmt(p.body)}</p>`:""}${md}${qbox(p)}<div class="acts">${["like","dislike","comment","repost","send","ticket"].filter(k=>k!=="ticket"||p.author!==me.id).map(k=>act(p,k)).join("")}</div></article>`}
 const FSEP='<h3 class="ng">Más publicaciones</h3>';
 async function feedPage(st){const out=[];
   while(out.length<PAGE&&st.ph<=2){
@@ -123,7 +126,7 @@ async function search(t){if(!t)return feed();const k=t.replace(/[%,()*\\]/g,""),
   const qs=async()=>{if(isH&&tag){const l=await fetchPosts(q=>q.filter("body","imatch",`(^|[^[:alnum:]_])#${tag}($|[^[:alnum:]_])`));if(l!==null)return nm(l)}return nm(await fetchPosts(q=>q.ilike("body",`%${k}%`)))};
   const[pp,l]=await Promise.all([qp,qs()]),qi=$("#q");if(!$("#fd")||(qi&&qi.value.trim()!==t))return;
   const P2=pp.data||[];$("#fd").innerHTML=`${P2.length?'<h3 class="ng">Personas</h3>'+P2.map(u=>`<button class="row" data-u="${u.id}">${ava(u)}<span><b>${esc(u.display_name)}</b> <span class="u">@${esc(u.username)}</span></span></button>`).join(""):""}<h3 class="ng">Publicaciones</h3>${list(l,"<b>Sin resultados</b>")}`}
-const reelHtml=p=>`<section class="vid" data-pid="${p.id}" data-a="${p.author}"><video src="${p.url}" poster="${p.thumb||""}" loop playsinline preload="none"></video><div class="vcap"><div class="vwho"><button class="wb" data-u="${p.author}">${ava(p.profiles||{})}<b>${esc((p.profiles||{}).display_name||(p.profiles||{}).username||"")}</b></button>${fbtn(p.author,p.profiles||{})}</div><p>${esc(p.body)}</p></div><div class="vside">${["like","comment","repost","save","ticket"].filter(k=>k!=="ticket"||p.author!==me.id).map(k=>act(p,k)).join("")}<button data-pm="${p.id}" aria-label="Más opciones">${ic("dots")}</button></div></section>`;
+const reelHtml=p=>`<section class="vid" data-pid="${p.id}" data-a="${p.author}"><video src="${p.url}" poster="${p.thumb||""}" loop playsinline preload="none"></video><div class="vcap"><div class="vwho"><button class="wb" data-u="${p.author}">${ava(p.profiles||{})}<b>${esc((p.profiles||{}).display_name||(p.profiles||{}).username||"")}</b></button>${fbtn(p.author,p.profiles||{})}</div><p>${esc(p.body)}</p></div><div class="vside">${["like","comment","send","repost","save","ticket"].filter(k=>k!=="ticket"||p.author!==me.id).map(k=>act(p,k)).join("")}<button data-pm="${p.id}" aria-label="Más opciones">${ic("dots")}</button></div></section>`;
 async function reels(){let st=null,l=null,fyp=true,l0=null;const pre=await takeReels();
   if(pre){st=pre.st;l=nm(pre.l)}else{st={seed:Math.random().toString(36).slice(2,8),off:0,end:false};l=await fypPage(st,"video")}
   if(!l||!l.length){fyp=false;l0=await fetchPosts(q=>q.eq("kind","video"));l=nm(l0)}
@@ -166,11 +169,19 @@ async function reqSheet(ti){const{data}=await sb.from("follows").select("followe
   sheet(`${hd(ti||"Solicitudes")}${(data||[]).map(r=>`<div class="srow"><span><b>${esc(r.profiles.display_name)}</b> <span class="u">@${esc(r.profiles.username)}</span></span><span><button class="btn" data-ra="${r.follower}" data-ok="1">Aceptar</button> <button class="btn ghost" data-ra="${r.follower}">Rechazar</button></span></div>`).join("")||`<p class="u">${ti?"Sin novedades por ahora. Los me gusta, comentarios y tickets llegan pronto.":"No hay solicitudes."}</p>`}`)}
 const NG=[["like","Me gusta"],["comment","Comentarios"],["mention","Menciones"],["follow","Seguidores"],["ticket","Tickets"]],NT={like:"le dio me gusta a tu publicación",comment:"comentó tu publicación",follow:"empezó a seguirte",follow_request:"quiere seguirte",ticket:"te donó un ticket",mention:"te mencionó"};
 async function bdot(){if(!me)return;const[n,m]=await Promise.all([sb.from("notifications").select("id",{count:"exact",head:true}).is("read_at",null),sb.from("messages").select("id",{count:"exact",head:true}).eq("recipient",me.id).is("read_at",null).is("deleted_at",null)]),a=$("#bn .dot"),b=$("#bm .dot");if(a)a.hidden=!n.count;if(b)b.hidden=!m.count}
-async function notSheet(){const{data,error}=await sb.from("notifications").select("id,actor_id,kind,post_id,tier,created_at,read_at").order("created_at",{ascending:false}).limit(80);if(error)return T(ERR(error));
-  const seen=new Set(),L=(data||[]).filter(n=>{if(n.kind==="comment"||n.kind==="ticket")return true;const k=n.kind+n.actor_id+n.post_id;if(seen.has(k))return false;seen.add(k);return true});
-  const pm=await profMap(L.map(n=>n.actor_id).filter(Boolean)),grp=g=>L.filter(n=>g==="follow"?n.kind==="follow"||n.kind==="follow_request":n.kind===g);
-  const row=n=>{const u=(n.actor_id&&pm[n.actor_id])||{display_name:"Alguien"};return `<div class="nt">${ava(u)}<span style="flex:1">${n.read_at?"":'<i class="un"></i>'}<b>${esc(u.display_name)}</b> ${NT[n.kind]||""}${n.kind==="ticket"&&n.tier?" "+esc(n.tier):""}<small>${rel(n.created_at)}</small></span>${n.kind==="follow_request"?'<button class="btn ghost" id="rq">Ver</button>':n.post_id?`<button class="btn ghost" data-op="${n.post_id}">Ver</button>`:""}</div>`};
-  sheet(`${hd("Notificaciones")}${NG.map(([g,t])=>{const a=grp(g);return a.length?`<h3 class="ng">${t}</h3>${a.map(row).join("")}`:""}).join("")||'<p class="u">Sin novedades por ahora.</p>'}`);
+async function notSheet(){
+  const[nr,rq]=await Promise.all([sb.from("notifications").select("id,actor_id,kind,post_id,tier,created_at,read_at").order("created_at",{ascending:false}).limit(80),sb.from("follows").select("follower",{count:"exact"}).eq("following",me.id).eq("status","pending").limit(2)]);
+  if(nr.error)return T(ERR(nr.error));
+  const seen=new Set(),L=(nr.data||[]).filter(n=>{if(n.kind==="follow_request")return false;if(n.kind==="comment"||n.kind==="ticket")return true;const k=n.kind+n.actor_id+n.post_id;if(seen.has(k))return false;seen.add(k);return true});
+  const pend=rq.data||[],np=rq.count||0,tp=p=>p.thumb_path||(p.kind==="post"?p.media_path:null);
+  const[pm,tm]=await Promise.all([profMap([...L.map(n=>n.actor_id),...pend.map(r=>r.follower)].filter(Boolean)),(async()=>{const ids=[...new Set(L.map(n=>n.post_id).filter(Boolean))];if(!ids.length)return{};
+    const{data}=await sb.from("posts").select("id,kind,media_path,thumb_path").in("id",ids),P2=data||[],url=await signed([...new Set(P2.map(tp).filter(Boolean))]);return Object.fromEntries(P2.map(p=>[p.id,url(tp(p))]))})()]);
+  const now=Date.now(),bk=n=>{const a=now-new Date(n.created_at);return a<864e5?"Hoy":a<6048e5?"Esta semana":a<2592e6?"Últimos 30 días":"Antes"},ORD=["Hoy","Esta semana","Últimos 30 días","Antes"];
+  const row=n=>{const u=(n.actor_id&&pm[n.actor_id])||{display_name:"Alguien"},th=n.post_id&&tm[n.post_id],tg=n.post_id?`data-pcv="${n.post_id}"`:n.actor_id?`data-cu="${n.actor_id}"`:"";
+    return `<button class="nrow${n.read_at?"":" unr"}" ${tg}>${ava(u)}<span class="nrt"><b>${esc(u.username||u.display_name)}</b> ${NT[n.kind]||""}${n.kind==="ticket"&&n.tier?" "+esc(n.tier):""}. <small>${rel(n.created_at)}</small></span>${th?`<img class="nth" src="${th}" alt="">`:""}</button>`};
+  const top=np?`<button class="nrow" id="rq"><span class="stk2">${pend.slice(0,2).map(r=>ava(pm[r.follower]||{display_name:"?"})).join("")}</span><span class="nrt"><b>Solicitudes de seguidores</b><br><small>${esc((pm[pend[0].follower]||{}).username||"")}${np>1?" + "+(np-1)+" más":""}</small></span><i class="udot"></i><span class="chev">${ic("back")}</span></button>`:"";
+  const body=ORD.map(g=>{const a=L.filter(n=>bk(n)===g);return a.length?`<h3 class="ng">${g}</h3>${a.map(row).join("")}`:""}).join("");
+  sheet(`<div class="ibx-h"><button class="ib" data-x="1" aria-label="Volver">${ic("back")}</button><b>Notificaciones</b><span style="width:44px"></span></div>${top}${body||(np?"":'<p class="u" style="text-align:center;padding:30px 0">Sin novedades por ahora.</p>')}`,1);
   sb.rpc("mark_notifications_read").then(()=>bdot())}
 const kfmt=n=>n>=1e6?(n/1e6).toFixed(1).replace(".0","")+" M":n>=1e3?(n/1e3).toFixed(1).replace(".0","")+" mil":String(n);
 const vrLbl=(open,n)=>open?"<span>Ocultar respuestas</span>":`<span>Ver ${n} ${n===1?"respuesta":"respuestas"} más</span>`;
@@ -206,7 +217,13 @@ async function acctOthers(){const b=$("#aot");b.disabled=true;const{error}=await
   if(error)return er(ERR(error));er("Cerraste la sesión en los demás dispositivos.",1)}
 
 function cmMenu(cid,pid,own){sheet(`${hd("Opciones")}${own?`<button class="btn ghost" data-dc="${cid}" data-p="${pid}">Borrar comentario</button>`:`<button class="btn ghost" data-rc="${cid}">Denunciar comentario</button>`}<button class="btn ghost" data-x="1">Cancelar</button>`)}
-async function google(){const{error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:redir()}});if(error)er(/not enabled|Unsupported/i.test(error.message)?"El ingreso con Google todavía no está activado.":ERR(error))}
+async function google(){
+  try{
+    const{data,error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:redir(),skipBrowserRedirect:NATIVE}});
+    if(error)throw error;
+    if(NATIVE&&data&&data.url){const B=Capacitor.Plugins&&Capacitor.Plugins.Browser;if(B)return B.open({url:data.url});location.href=data.url}
+  }catch(error){er(/not enabled|Unsupported/i.test(error.message||"")?"El ingreso con Google todavía no está activado.":ERR(error))}
+}
 
 /* ---------- Hojas (paneles desde abajo) ---------- */
 function sheet(h,c){closeSheet();onBack=null;const full=!!c&&c!==2,tall=c===2,d=document.createElement("div");d.className="sheet"+(full?" fs":"");d.id="sh";d.innerHTML=`<div class="panel${full?" full":""}${tall?" tall":""}">${full||tall?"":'<div class="grab"></div>'}${h}</div>`;d.addEventListener("click",e=>{if(e.target===d)closeSheet()});document.body.appendChild(d);if(d.querySelector("[data-mb]"))onBack=()=>{const b=document.querySelector("[data-mb]");b?b.click():closeSheet()}}
@@ -340,9 +357,9 @@ async function saveField(k){const i=$("#fv");if(!i)return;const v=i.value.trim()
   const{error}=await sb.from("profiles").update(patch).eq("id",me.id);if(error){if(b)b.disabled=false;return er(ERR(error))}
   const r=await sb.from("profiles").select("*").eq("id",me.id).single();me=r.data||Object.assign(me,patch);cache={};pc={};epDirty=true;editSheet();T("Guardado")}
 const tg=(k,t,d)=>`<div class="srow"><span><b>${t}</b><small>${d}</small></span><button class="sw ${me[k]?"on":""}" role="switch" aria-checked="${!!me[k]}" aria-label="${t}" data-k="${k}"></button></div>`;
-const setSheet=()=>sheet(`${hd("Ajustes")}${tg("is_private","Cuenta privada","Quien quiera seguirte tendrá que enviar una solicitud.")}${tg("anon_tickets","Tickets anónimos","Quien reciba tu ticket no verá tu nombre.")}${tg("dm_followers_only","Mensajes solo de seguidores","Solo quienes te siguen podrán escribirte.")}${tg("dm_mutual_only","Mensajes solo de seguidores mutuos","Solo podrán escribirte quienes te siguen y a quienes tú también sigues.")}${tg("show_followers","Mostrar mis seguidores","Si lo apagas, otras personas no podrán ver quién te sigue.")}${tg("show_following","Mostrar a quién sigo","Si lo apagas, otras personas no podrán ver a quién sigues.")}${tg("replies_as_posts","Mostrar mis respuestas como publicaciones","Tus comentarios aparecen en tu perfil con la publicación original debajo.")}<small class="u">Idioma / Language</small><div class="seg" translate="no"><button data-lang="es" class="${LG()==="es"?"on":""}">Español</button><button data-lang="en" class="${LG()==="en"?"on":""}">English</button></div><div class="seg"><button data-th="light" class="${me.theme==="light"?"on":""}">Claro</button><button data-th="dark" class="${me.theme==="dark"?"on":""}">Oscuro</button></div><button class="btn ghost" data-set="acct">Cuenta y seguridad</button><button class="btn ghost" data-set="terms">Términos y condiciones</button><button class="btn ghost" data-set="privacy">Política de privacidad</button><button class="btn ghost" data-set="rules">Normas de la comunidad</button><button class="btn ghost" data-set="support">Ayuda y soporte</button><button class="btn ghost" data-set="blocked">Usuarios bloqueados</button><button class="btn ghost" data-set="muted">Usuarios silenciados</button><button class="btn ghost" data-set="resetrec">Reiniciar mis recomendaciones</button>${canInstall()?'<button class="btn ghost" data-set="install">Instalar la app</button>':""}${isMod?'<button class="btn ghost" data-set="mod">Panel de moderación</button>':""}<button class="btn ghost" id="lo">Cerrar sesión</button><button class="btn ghost" data-set="del">Eliminar mi cuenta</button><small class="u">tika · versión 25</small>`);
+const setSheet=()=>sheet(`${hd("Ajustes")}${tg("is_private","Cuenta privada","Quien quiera seguirte tendrá que enviar una solicitud.")}${tg("anon_tickets","Tickets anónimos","Quien reciba tu ticket no verá tu nombre.")}${tg("dm_followers_only","Mensajes solo de seguidores","Solo quienes te siguen podrán escribirte.")}${tg("dm_mutual_only","Mensajes solo de seguidores mutuos","Solo podrán escribirte quienes te siguen y a quienes tú también sigues.")}${tg("show_followers","Mostrar mis seguidores","Si lo apagas, otras personas no podrán ver quién te sigue.")}${tg("show_following","Mostrar a quién sigo","Si lo apagas, otras personas no podrán ver a quién sigues.")}${tg("replies_as_posts","Mostrar mis respuestas como publicaciones","Tus comentarios aparecen en tu perfil con la publicación original debajo.")}<small class="u">Idioma / Language</small><div class="seg" translate="no"><button data-lang="es" class="${LG()==="es"?"on":""}">Español</button><button data-lang="en" class="${LG()==="en"?"on":""}">English</button></div><div class="seg"><button data-th="light" class="${me.theme==="light"?"on":""}">Claro</button><button data-th="dark" class="${me.theme==="dark"?"on":""}">Oscuro</button></div><button class="btn ghost" data-set="acct">Cuenta y seguridad</button><button class="btn ghost" data-set="terms">Términos y condiciones</button><button class="btn ghost" data-set="privacy">Política de privacidad</button><button class="btn ghost" data-set="rules">Normas de la comunidad</button><button class="btn ghost" data-set="support">Ayuda y soporte</button><button class="btn ghost" data-set="blocked">Usuarios bloqueados</button><button class="btn ghost" data-set="muted">Usuarios silenciados</button><button class="btn ghost" data-set="resetrec">Reiniciar mis recomendaciones</button>${canInstall()?'<button class="btn ghost" data-set="install">Instalar la app</button>':""}${isMod?'<button class="btn ghost" data-set="mod">Panel de moderación</button>':""}<button class="btn ghost" id="lo">Cerrar sesión</button><button class="btn ghost" data-set="del">Eliminar mi cuenta</button><small class="u">tika · versión 27</small>`);
 async function upd(patch){const{error}=await sb.from("profiles").update(patch).eq("id",me.id);if(error)return T(ERR(error));Object.assign(me,patch);document.documentElement.dataset.theme=me.theme;setSheet()}
-async function react(btn){const pid=btn.dataset.p,k=btn.dataset.r;if(k==="comment")return commentSheet(pid);if(k==="ticket")return TICKETS==="soon"?soon():donateSheet(pid);
+async function react(btn){const pid=btn.dataset.p,k=btn.dataset.r;if(k==="send")return shareSheet(pid);if(k==="comment")return commentSheet(pid);if(k==="ticket")return TICKETS==="soon"?soon():donateSheet(pid);
   const on=btn.classList.contains("on"),bs=[...document.querySelectorAll(`[data-p="${pid}"][data-r]`)],snap=bs.map(b=>[b,b.className,b.innerHTML]);
   const cnt=(kind,d)=>{const[i,n]=AM[kind];if(!n)return;bs.filter(b=>b.dataset.r===kind).forEach(b=>{b.innerHTML=ic(i)+Math.max(0,(parseInt(b.textContent)||0)+d)})};
   const setOn=(kind,v)=>bs.filter(b=>b.dataset.r===kind).forEach(b=>b.classList.toggle("on",v));
@@ -395,47 +412,117 @@ const MSG="id,sender,recipient,body,media_path,created_at,read_at,kind,edited_at
 async function chatUrls(paths){const now=Date.now(),need=paths.filter(p=>{const x=csig.get(p);return!(x&&x.exp>now+300000)});
   if(need.length){const{data}=await sb.storage.from("chat").createSignedUrls(need,3600);(data||[]).forEach(x=>x.signedUrl&&csig.set(x.path,{u:x.signedUrl,exp:now+3600000}))}
   return p=>{const x=csig.get(p);return x&&x.u}}
-function inboxSheet(){sheet(`<div class="ph-h"><b>Mensajes</b><button class="btn ghost" data-x="1">Cerrar</button></div><input id="mq" type="search" placeholder="Buscar personas para escribirles"><div id="cl"><div class="empty">Cargando…</div></div>`,1);
+function inboxSheet(){
+  sheet(`<div class="ibx-h"><button class="ib" data-x="1" aria-label="Volver">${ic("back")}</button><b translate="no">${esc((me&&me.username)||"Mensajes")}</b><button class="ib" id="bn2" aria-label="Notificaciones">${ic("bell")}</button></div><input id="mq" class="sbx" type="search" placeholder="Buscar" autocomplete="off"><div class="ibx-t"><b>Mensajes</b></div><div id="cl"><div class="empty">Cargando…</div></div>`,1);
   let h;$("#mq").addEventListener("input",()=>{clearTimeout(h);h=setTimeout(findPeople,350)});loadInbox()}
 async function findPeople(){const q=$("#mq");if(!q)return;const t=q.value.trim().replace(/[%,()*]/g,"").replace(/^@/,"");if(!t)return loadInbox();
   const{data}=await sb.from("profiles").select("id,username,display_name,avatar_path").neq("id",me.id).or(`username.ilike.%${t}%,display_name.ilike.%${t}%`).limit(10);
   const c=$("#cl");if(!c||!$("#mq").value.trim())return;
-  c.innerHTML=(data||[]).map(u=>`<button class="row" data-ch="${u.id}">${ava(u)}<span><b>${esc(u.display_name)}</b> <span class="u">@${esc(u.username)}</span></span></button>`).join("")||'<div class="empty"><b>Sin resultados</b></div>'}
+  c.innerHTML=(data||[]).map(u=>`<button class="crow" data-ch="${u.id}">${ava(u)}<span class="cb"><b>${esc(u.display_name)}</b><span class="pv">@${esc(u.username)}</span></span></button>`).join("")||'<div class="empty"><b>Sin resultados</b></div>'}
+const PCRE=/(?:^|\s)\S*#p=([0-9a-f-]{36})\s*$/i;
 async function loadInbox(){const{data,error}=await sb.rpc("my_conversations");if(!$("#cl")||$("#mq").value.trim())return;
   if(error){$("#cl").innerHTML=`<div class="empty"><b>No se pudo cargar</b>${esc(ERR(error))}</div>`;return}
   const L=(data||[]).sort((a,b)=>new Date(b.o_at)-new Date(a.o_at)),pm=await profMap(L.map(x=>x.o_id));if(!$("#cl")||$("#mq").value.trim())return;
+  const prev=x=>x.o_deleted?"Mensaje eliminado":x.o_kind==="sticker"?ic("stk")+" Sticker":x.o_kind==="audio"?ic("mic")+" Audio":x.o_media&&!x.o_body?ic("img")+" Foto":PCRE.test(x.o_body||"")?ic("img")+" Publicación":esc(x.o_body);
   $("#cl").innerHTML=L.length?L.map(x=>{const u=pm[x.o_id]||{display_name:"Usuario"},n=Number(x.o_unread)||0;
-    return `<button class="row" data-ch="${x.o_id}">${ava(u)}<span style="flex:1;min-width:0"><b>${esc(u.display_name)}</b><span class="pv${n?" bold":""}">${x.o_mine?"Tú: ":""}${x.o_deleted?"Mensaje eliminado":x.o_kind==="sticker"?ic("stk")+" Sticker":x.o_kind==="audio"?ic("mic")+" Audio":x.o_media&&!x.o_body?ic("img")+" Foto":esc(x.o_body)}</span></span><span class="mt">${rel(x.o_at)}${n?`<i class="bd">${n}</i>`:""}</span></button>`}).join(""):'<div class="empty"><b>Todavía no hay mensajes</b>Busca a alguien arriba para escribirle.</div>'}
-async function openChat(id){const pm=await profMap([id]),u=pm[id];if(!u)return T("Usuario no encontrado");
-  sheet(`<div class="ph-h"><button class="btn ghost" data-mb="1">Volver</button><button class="wb" data-cu="${id}" aria-label="Ver perfil">${ava(u)}<b>${esc(u.display_name)}</b></button><span style="width:72px"></span></div><div class="ml" id="ml"><div class="empty">Cargando…</div></div><div class="eb" id="eb" hidden><span>Editando mensaje</span><button class="btn ghost" data-ex="1">Cancelar</button></div><div class="ctray" id="ctray" hidden><button class="btn ghost" id="cph">${ic("img")} Foto de la galería</button><button class="btn ghost" id="cst">${ic("stk")} Stickers</button></div><div class="cin" id="cin"><button class="ib" id="cp" aria-label="Más opciones">${ic("plus")}</button><input id="cf" type="file" accept="image/*" hidden><input id="ct" maxlength="1000" placeholder="Escribe un mensaje" autocomplete="off"><button class="btn sendb" id="cx" hidden aria-label="Enviar">${ic("send")}</button><button class="ib" id="cm" aria-label="Grabar audio">${ic("mic")}</button></div><div class="rbar" id="rbar" hidden><i class="rdot"></i><b id="rtm">0:00</b><span style="flex:1"></span><button class="btn ghost" id="rcx">Cancelar</button><button class="btn" id="rok">Enviar audio</button></div>`,1);
-  $("#sh .panel").classList.add("chat");chat={id,u,m:[],edit:null};
+    return `<button class="crow" data-ch="${x.o_id}">${ava(u)}<span class="cb"><b class="${n?"unr":""}">${esc(u.display_name)}</b><span class="pv${n?" bold":""}">${x.o_mine?"Tú: ":""}${prev(x)} · ${rel(x.o_at)}</span></span>${n?`<i class="udot" aria-label="${n} sin leer"></i>`:""}</button>`}).join(""):'<div class="empty"><b>Todavía no hay mensajes</b>Busca a alguien arriba para escribirle.</div>'}
+let REPLY_OK=null;
+async function replyCheck(){if(REPLY_OK!==null)return REPLY_OK;try{const{error}=await sb.from("messages").select("reply_to").limit(1);REPLY_OK=!error}catch(e){REPLY_OK=false}return REPLY_OK}
+const msgSel=()=>REPLY_OK?MSG+",reply_to":MSG;
+async function openChat(id){const pm=await profMap([id]),u=pm[id];if(!u)return T("Usuario no encontrado");await replyCheck();
+  sheet(`<div class="chh"><button class="ib" data-mb="1" aria-label="Volver">${ic("back")}</button><button class="wb chn" data-cu="${id}" aria-label="Ver perfil">${ava(u)}<b>${esc(u.display_name)}</b></button><button class="ib" id="cmore" aria-label="Más opciones">${ic("dots")}</button></div><div class="ml" id="ml"><div class="empty">Cargando…</div></div><div class="eb" id="eb" hidden><span>Editando mensaje</span><button class="btn ghost" data-ex="1">Cancelar</button></div><div class="eb" id="rpl" hidden><span id="rplt"></span><button class="btn ghost" data-rplx="1">Cancelar</button></div><div class="cin cinp" id="cin"><input id="cf" type="file" accept="image/*" hidden><input id="cc" type="file" accept="image/*" capture="environment" hidden><button class="ib" id="ccam" aria-label="Cámara">${ic("cam")}</button><input id="ct" maxlength="1000" placeholder="Enviar mensaje…" autocomplete="off"><button class="ib" id="cm" aria-label="Grabar audio">${ic("mic")}</button><button class="ib" id="cgal" aria-label="Foto de la galería">${ic("img")}</button><button class="ib" id="cstk" aria-label="Stickers">${ic("stk")}</button><button class="btn sendb" id="cx" hidden aria-label="Enviar">${ic("send")}</button></div><div class="rbar" id="rbar" hidden><i class="rdot"></i><b id="rtm">0:00</b><span style="flex:1"></span><button class="btn ghost" id="rcx">Cancelar</button><button class="btn" id="rok">Enviar audio</button></div>`,1);
+  $("#sh .panel").classList.add("chat");chat={id,u,m:[],edit:null,reply:null};bgApply();
   $("#ct").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendMsg()}});
   $("#ct").addEventListener("input",cinUi);
   $("#cf").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)sendMsg(f)});
+  $("#cc").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)sendMsg(f)});
   const ml=$("#ml");let lp=null,lx=0,ly=0;
   ml.addEventListener("pointerdown",e=>{const b=e.target.closest(".bb[data-mid]");if(!b||e.target.closest("audio"))return;lx=e.clientX;ly=e.clientY;clearTimeout(lp);lp=setTimeout(()=>{lp=null;msgMenu(b.dataset.mid)},450)});
   ["pointerup","pointercancel","pointerleave"].forEach(ev=>ml.addEventListener(ev,()=>{clearTimeout(lp);lp=null}));
   ml.addEventListener("pointermove",e=>{if(lp&&(Math.abs(e.clientX-lx)>10||Math.abs(e.clientY-ly)>10)){clearTimeout(lp);lp=null}});
   ml.addEventListener("contextmenu",e=>{if(e.target.closest(".bb[data-mid]"))e.preventDefault()});
-  const{data,error}=await sb.from("messages").select(MSG).or(`and(sender.eq.${me.id},recipient.eq.${id}),and(sender.eq.${id},recipient.eq.${me.id})`).order("created_at",{ascending:false}).limit(80);
+  const{data,error}=await sb.from("messages").select(msgSel()).or(`and(sender.eq.${me.id},recipient.eq.${id}),and(sender.eq.${id},recipient.eq.${me.id})`).order("created_at",{ascending:false}).limit(80);
   if(!chat||chat.id!==id)return;
   if(error){$("#ml").innerHTML=`<div class="empty"><b>No se pudo cargar</b>${esc(ERR(error))}</div>`;return}
   chat.m=(data||[]).reverse();const hs=await hiddenSet(chat.m.map(x=>x.id));if(!chat||chat.id!==id)return;chat.m=chat.m.filter(x=>!hs.has(x.id));await renderChat();sb.rpc("mark_messages_read",{p_other:id}).then(bdot)}
-function cinUi(){const t=$("#ct");if(!t||!chat)return;const has=t.value.trim().length>0||!!chat.edit;$("#cx").hidden=!has;$("#cm").hidden=has;{const cx=$("#cx");if(chat.edit){cx.textContent="Guardar";cx.classList.remove("sendb")}else{cx.innerHTML=ic("send");cx.classList.add("sendb")}}$("#cp").hidden=!!chat.edit}
+function cinUi(){const t=$("#ct");if(!t||!chat)return;const ed=!!chat.edit,has=t.value.trim().length>0||ed;$("#cx").hidden=!has;["cm","cgal","cstk","ccam"].forEach(i=>{const e=$("#"+i);if(e)e.hidden=has});const cx=$("#cx");if(ed){cx.textContent="Guardar";cx.classList.remove("sendb")}else{cx.innerHTML=ic("send");cx.classList.add("sendb")}}
+/* responder a un mensaje */
+function setReply(id){const m=chat&&chat.m.find(x=>x.id===id);if(!m)return;closeMm();chat.reply=id;const b=$("#rpl");if(b)b.hidden=false;const t=$("#rplt");if(t)t.textContent="Respondiendo a "+(m.sender===me.id?"ti":chat.u.display_name);const i=$("#ct");if(i)i.focus()}
+function clearReply(){if(!chat)return;chat.reply=null;const b=$("#rpl");if(b)b.hidden=true}
+function quoteHtml(m){const q=chat&&chat.m.find(x=>x.id===m.reply_to),who=q?(q.sender===me.id?"Tú":esc(chat.u.display_name)):"";
+  const tx=!q||q.deleted_at?"Mensaje no disponible":q.kind==="sticker"?"Sticker":q.kind==="audio"?"Audio":PCRE.test(q.body||"")?"Publicación":q.media_path&&!q.body?"Foto":esc((q.body||"").slice(0,80));
+  return `<button class="qt" data-qj="${m.reply_to}"><b>${who}</b><span>${tx}</span></button>`}
+/* menú ⋯ del chat */
+function chatMenu(){if(!chat)return;closeMm();const id=chat.id,d=document.createElement("div");d.className="mm";d.id="mm";
+  d.innerHTML=`<div class="mmc"><b>${esc(chat.u.display_name)}</b><button class="btn ghost" data-cu="${id}">Ver perfil</button><button class="btn ghost" data-cbg="1">Fondo del chat</button>${muted.has(id)?`<button class="btn ghost" data-um="${id}">Dejar de silenciar</button>`:`<button class="btn ghost" data-mu="${id}">Silenciar</button>`}<button class="btn ghost" data-bl="${id}">Bloquear</button><button class="btn ghost" data-ru="${id}">Denunciar</button><button class="btn ghost" data-mx="1">Cancelar</button></div>`;
+  d.addEventListener("click",e=>{if(e.target===d)closeMm()});$("#sh .panel").appendChild(d)}
+/* fondos del chat (se guardan en este teléfono, por chat) */
+const BGP={heart:["Corazones","#FFE3EA",["💗","💕","🩷"]],flower:["Flores","#FFF3D6",["🌸","🌼","🌷"]],dog:["Perros","#E8F1FF",["🐶","🦴","🐕"]],spider:["Arañas","#1B1B22",["🕷️","🕸️"]],cat:["Gatos","#F3E9FF",["🐱","🐾"]],star:["Estrellas","#14183A",["✨","⭐","🌙"]],food:["Comida","#FFEFD9",["🍕","🍔","🍟"]],ball:["Fútbol","#E3F7E6",["⚽","🏆"]],sea:["Mar","#DDF4FF",["🌊","🐚","🐠"]],music:["Música","#EFEAFF",["🎵","🎧"]]};
+const BGC=["#F6F3EC","#FFE3EA","#FFF3D6","#E3F7E6","#DDF4FF","#EFEAFF","#2B2B33","#14183A","#1F3D2B","#4A1F2E"],BGT={};
+function bgTile(k){if(BGT[k])return BGT[k];const em=BGP[k][2],c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");
+  x.font="34px 'Apple Color Emoji','Noto Color Emoji',system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.globalAlpha=.6;
+  [[45,45],[135,70],[75,135],[150,155],[22,120]].forEach((p,i)=>{x.save();x.translate(p[0],p[1]);x.rotate((i%2?1:-1)*.25);x.fillText(em[i%em.length],0,0);x.restore()});
+  return BGT[k]=c.toDataURL("image/png")}
+const bgKey=()=>"tika_cbg_"+me.id+"_"+chat.id;
+function bgGet(){try{return JSON.parse(localStorage.getItem(bgKey())||"null")}catch(e){return null}}
+function bgApply(){const ml=$("#ml");if(!ml||!chat)return;const b=bgGet();ml.style.background="";ml.classList.toggle("hasbg",!!b);if(!b)return;
+  if(b.t==="c")ml.style.backgroundColor=b.v;
+  else if(b.t==="p"&&BGP[b.v]){ml.style.backgroundColor=BGP[b.v][1];ml.style.backgroundImage=`url(${bgTile(b.v)})`;ml.style.backgroundSize="150px"}
+  else if(b.t==="i"){ml.style.backgroundImage=`url("${b.v}")`;ml.style.backgroundSize="cover";ml.style.backgroundPosition="center"}}
+function bgSet(b){try{if(b)localStorage.setItem(bgKey(),JSON.stringify(b));else localStorage.removeItem(bgKey())}catch(e){T("No se pudo guardar el fondo")}bgApply()}
+function bgSheet(){if(!chat)return;closeMm();const d=document.createElement("div");d.className="mm";d.id="mm";
+  d.innerHTML=`<div class="mmc"><b>Fondo del chat</b><small class="u">Solo lo ves tú, en este teléfono.</small><div class="bgg">${BGC.map(c=>`<button class="bgs" data-bgc="${c}" style="background:${c}" aria-label="Color"></button>`).join("")}</div><div class="bgg bgp">${Object.keys(BGP).map(k=>`<button class="bgs" data-bgp="${k}" style="background-color:${BGP[k][1]};background-image:url(${bgTile(k)});background-size:80px" aria-label="${BGP[k][0]}"><span>${BGP[k][0]}</span></button>`).join("")}</div><button class="btn ghost" id="bgimg">Elegir imagen de la galería</button><input id="bgf" type="file" accept="image/*" hidden><button class="btn ghost" data-bgc="">Quitar fondo</button><button class="btn" data-mx="1">Listo</button></div>`;
+  d.addEventListener("click",e=>{if(e.target===d)closeMm()});$("#sh .panel").appendChild(d);
+  $("#bgf").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const bl=await img(f,900,.7),r=new FileReader();r.onload=()=>{if(String(r.result).length>1800000)return T("La imagen es muy pesada, elige otra");bgSet({t:"i",v:r.result})};r.readAsDataURL(bl)}catch(err){T("No se pudo leer la imagen")}})}
+/* publicaciones enviadas por mensaje */
+async function hydratePc(ml,keep){const els=[...ml.querySelectorAll(".pcard[data-pcv]:not([data-ok])")];if(!els.length)return;const ids=[...new Set(els.map(e=>e.dataset.pcv))];
+  const{data}=await sb.from("posts").select("id,author,kind,body,media_path,thumb_path").in("id",ids),L=data||[],tp=p=>p.thumb_path||(p.kind==="post"?p.media_path:null);
+  const[pm,url]=await Promise.all([profMap(L.map(p=>p.author)),signed([...new Set(L.map(tp).filter(Boolean))])]),by=Object.fromEntries(L.map(p=>[p.id,p]));
+  els.forEach(e=>{const p=by[e.dataset.pcv];e.dataset.ok="1";if(!p){e.removeAttribute("data-pcv");e.innerHTML='<span class="u">Publicación no disponible</span>';return}
+    const u=pm[p.author]||{},th=url(tp(p));e.innerHTML=`${th?`<img src="${th}" alt="">`:""}<span class="pci"><b>${esc(u.display_name||u.username||"")}</b><span>${esc((p.body||(p.kind==="video"?"Video":"Publicación")).slice(0,90))}</span></span>`});
+  if(keep&&ml.isConnected)ml.scrollTop=ml.scrollHeight}
+/* botón Enviar: mandar una publicación por mensaje privado */
+let shCtx=null;
+async function shareSheet(pid){shCtx={pid,sent:new Set()};
+  sheet(`${hd("Enviar")}<input id="shq" class="sbx" type="search" placeholder="Buscar personas" autocomplete="off"><button class="btn ghost" data-sh="${pid}">Copiar o compartir enlace</button><div id="shl"><div class="empty">Cargando…</div></div>`);
+  let h;$("#shq").addEventListener("input",()=>{clearTimeout(h);h=setTimeout(shList,300)});shList()}
+async function shList(){const q=$("#shq");if(!q||!shCtx)return;const t=q.value.trim().replace(/[%,()*]/g,"").replace(/^@/,"");let L=[];
+  if(t){const{data}=await sb.from("profiles").select("id,username,display_name,avatar_path").neq("id",me.id).or(`username.ilike.%${t}%,display_name.ilike.%${t}%`).limit(12);L=data||[]}
+  else{const{data}=await sb.rpc("my_conversations"),ids=[...new Set([...(data||[]).sort((a,b)=>new Date(b.o_at)-new Date(a.o_at)).map(x=>x.o_id),...Object.keys(fmap).filter(k=>fmap[k]==="accepted")])].filter(x=>x!==me.id).slice(0,30),pm=await profMap(ids);L=ids.map(i=>pm[i]).filter(Boolean)}
+  const c=$("#shl");if(!c||!$("#shq")||$("#shq").value.trim()!==t)return;
+  c.innerHTML=L.map(u=>`<div class="shrow">${ava(u)}<span style="flex:1;min-width:0"><b>${esc(u.display_name)}</b><br><span class="u">@${esc(u.username)}</span></span><button class="btn${shCtx.sent.has(u.id)?"":" ghost"}" data-sto="${u.id}">${shCtx.sent.has(u.id)?"Enviado ✓":"Enviar"}</button></div>`).join("")||'<div class="empty"><b>Sin resultados</b>Busca a alguien por su nombre.</div>'}
+async function sendPost(uid,btn){if(!shCtx||shCtx.sent.has(uid))return;btn.disabled=true;
+  const{error}=await sb.from("messages").insert({sender:me.id,recipient:uid,body:SITE+"#p="+shCtx.pid});
+  if(error){btn.disabled=false;return T(dmErr(error))}
+  shCtx.sent.add(uid);btn.disabled=false;btn.classList.remove("ghost");btn.textContent="Enviado ✓"}
+/* mantener 2 s el botón + abre la cámara */
+let bcT=null,bcLong=false,bcX=0,bcY=0;
+document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#bc");bcLong=false;clearTimeout(bcT);bcT=null;if(!b||tab!==0||$("#sh"))return;bcX=e.clientX;bcY=e.clientY;
+  bcT=setTimeout(()=>{bcT=null;bcLong=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}quickCam()},2000)},{passive:true});
+document.addEventListener("pointermove",e=>{if(bcT&&(Math.abs(e.clientX-bcX)>14||Math.abs(e.clientY-bcY)>14)){clearTimeout(bcT);bcT=null}},{passive:true});
+["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(bcT);bcT=null},{passive:true}));
+document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("#bc"))e.preventDefault()});
+function quickCam(){const i=document.createElement("input");i.type="file";i.accept="image/*,video/*";i.setAttribute("capture","environment");i.style.display="none";document.body.appendChild(i);
+  i.addEventListener("change",()=>{const f=i.files&&i.files[0];i.remove();if(!f)return;cmode=/^video\//.test(f.type)?"v":"p";createSheet();const t=$("#fi");if(!t)return;
+    try{const dt=new DataTransfer();dt.items.add(f);t.files=dt.files;pkShow(t);t.dispatchEvent(new Event("change",{bubbles:true}))}catch(e){T("No se pudo preparar el archivo, elígelo desde la galería")}});
+  i.click()}
 function bubble(m,url,last){const mine=m.sender===me.id,mc=mine?" me":"",tm=hhmm(m.created_at),seen=mine&&last&&m.id===last.id&&m.read_at?" · Visto":"";
   if(m.deleted_at)return `<div class="bb del${mc}" data-mid="${m.id}"><span>Mensaje eliminado</span><small>${tm}</small></div>`;
-  if(m.kind==="sticker")return `<div class="bb st${mc}" data-mid="${m.id}"><img class="stk" src="${url(m.media_path)||""}" alt="Sticker"><small>${tm}${seen}</small></div>`;
-  if(m.kind==="audio")return `<div class="bb${mc}" data-mid="${m.id}"><audio controls preload="metadata" src="${url(m.media_path)||""}"></audio><small>${tm}${seen}</small></div>`;
-  return `<div class="bb${mc}" data-mid="${m.id}">${m.media_path?`<img src="${url(m.media_path)||""}" alt="Foto">`:""}${m.body?`<span>${esc(m.body)}</span>`:""}<small>${m.edited_at?"editado · ":""}${tm}${seen}</small></div>`}
+  const qt=m.reply_to?quoteHtml(m):"";
+  if(m.kind==="sticker")return `<div class="bb st${mc}" data-mid="${m.id}">${qt}<img class="stk" src="${url(m.media_path)||""}" alt="Sticker"><small>${tm}${seen}</small></div>`;
+  if(m.kind==="audio")return `<div class="bb${mc}" data-mid="${m.id}">${qt}<audio controls preload="metadata" src="${url(m.media_path)||""}"></audio><small>${tm}${seen}</small></div>`;
+  const pcm=!m.media_path&&PCRE.exec(m.body||"");
+  if(pcm)return `<div class="bb pc${mc}" data-mid="${m.id}">${qt}<button class="pcard" data-pcv="${pcm[1]}"><span class="u">Cargando publicación…</span></button><small>${tm}${seen}</small></div>`;
+  return `<div class="bb${mc}" data-mid="${m.id}">${qt}${m.media_path?`<img src="${url(m.media_path)||""}" alt="Foto">`:""}${m.body?`<span>${esc(m.body)}</span>`:""}<small>${m.edited_at?"editado · ":""}${tm}${seen}</small></div>`}
 async function renderChat(){if(!chat||!$("#ml"))return;const url=await chatUrls(chat.m.map(m=>m.media_path).filter(Boolean)),ml=$("#ml");if(!ml||!chat)return;
   const last=[...chat.m].reverse().find(m=>m.sender===me.id&&!m.deleted_at),keep=ml.scrollHeight-ml.scrollTop-ml.clientHeight<80||!ml.dataset.r;
   ml.innerHTML=chat.m.length?chat.m.map(m=>bubble(m,url,last)).join(""):'<div class="empty">Escribe el primer mensaje.</div>';ml.dataset.r="1";
-  if(keep)ml.scrollTop=ml.scrollHeight}
+  if(keep)ml.scrollTop=ml.scrollHeight;hydratePc(ml,keep)}
 /* menú al mantener presionado un mensaje */
 function closeMm(){const d=$("#mm");if(d)d.remove()}
 function msgMenu(id){const m=chat&&chat.m.find(x=>x.id===id);if(!m)return;const mine=m.sender===me.id,dl=!!m.deleted_at;closeMm();
   const d=document.createElement("div");d.className="mm";d.id="mm";
-  d.innerHTML=`<div class="mmc"><b>Mensaje</b>${!dl&&mine&&m.kind==="text"&&!m.media_path?`<button class="btn ghost" data-me="${id}">Editar</button>`:""}${!dl&&m.body?`<button class="btn ghost" data-mc="${id}">Copiar texto</button>`:""}<button class="btn ghost" data-mh="${id}">Eliminar solo para mí</button>${!dl&&mine?`<button class="btn ghost" data-md="${id}">Eliminar para las dos personas</button>`:""}<button class="btn ghost" data-mx="1">Cancelar</button></div>`;
+  d.innerHTML=`<div class="mmc"><b>Mensaje</b>${!dl&&REPLY_OK?`<button class="btn ghost" data-mrp="${id}">Responder</button>`:""}${!dl&&mine&&m.kind==="text"&&!m.media_path?`<button class="btn ghost" data-me="${id}">Editar</button>`:""}${!dl&&m.body?`<button class="btn ghost" data-mc="${id}">Copiar texto</button>`:""}<button class="btn ghost" data-mh="${id}">Eliminar solo para mí</button>${!dl&&mine?`<button class="btn ghost" data-md="${id}">Eliminar para las dos personas</button>`:""}<button class="btn ghost" data-mx="1">Cancelar</button></div>`;
   d.addEventListener("click",e=>{if(e.target===d)closeMm()});$("#sh .panel").appendChild(d)}
 function msgEdit(id){const m=chat&&chat.m.find(x=>x.id===id);if(!m)return;closeMm();chat.edit=id;$("#eb").hidden=false;const t=$("#ct");t.value=m.body;cinUi();t.focus()}
 function endEdit(){if(!chat)return;chat.edit=null;const e=$("#eb");if(e)e.hidden=true;const t=$("#ct");if(t)t.value="";cinUi()}
@@ -448,12 +535,12 @@ async function sendMsg(file){const ta=$("#ct");if(!ta||!chat)return;
   if(chat.edit){const id=chat.edit,body=ta.value.trim();if(!body)return T("El mensaje no puede quedar vacío");
     const{data,error}=await sb.from("messages").update({body}).eq("id",id).select(MSG).single();if(error)return T(ERR(error));
     const x=chat.m.find(y=>y.id===id);if(x)Object.assign(x,data);endEdit();renderChat();return}
-  const body=ta.value.trim();if(!body&&!file)return;const to=chat.id,row={sender:me.id,recipient:to,body};ta.value="";cinUi();
+  const body=ta.value.trim();if(!body&&!file)return;const to=chat.id,row={sender:me.id,recipient:to,body};if(chat.reply&&REPLY_OK)row.reply_to=chat.reply;ta.value="";cinUi();
   try{if(file){const p=`${me.id}/${crypto.randomUUID()}.jpg`,{error}=await sb.storage.from("chat").upload(p,await img(file,1280,.8),{contentType:"image/jpeg"});if(error)throw error;row.media_path=p}
-    await insMsg(row,to)}
+    await insMsg(row,to);clearReply()}
   catch(e){if($("#ct")){$("#ct").value=body;cinUi()}T(dmErr(e))}}
 const dmErr=e=>/row-level security|42501/i.test((e&&e.message)||"")?"No puedes escribirle a esta persona por su configuración de mensajes.":ERR(e);
-async function insMsg(row,to){const{data,error}=await sb.from("messages").insert(row).select(MSG).single();if(error)throw error;if(chat&&chat.id===to){chat.m.push(data);renderChat()}}
+async function insMsg(row,to){const{data,error}=await sb.from("messages").insert(row).select(msgSel()).single();if(error)throw error;if(chat&&chat.id===to){chat.m.push(data);renderChat()}}
 /* ---- audios ---- */
 const rfmt=ms=>{const t=Math.floor(ms/1000);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
 function recUi(on){const a=$("#cin"),b=$("#rbar");if(a)a.hidden=on;if(b)b.hidden=!on}
@@ -520,7 +607,7 @@ async function doDonate(pid,code){const b=$("#dok");if(b)b.disabled=true;const{e
 /* ---------- Seguridad: denunciar, bloquear, moderar, soporte, eliminar cuenta ---------- */
 const RL={acoso:"Acoso",amenazas:"Amenazas",estafa:"Estafa o fraude",ilegal:"Contenido ilegal",spam:"Spam",otro:"Otro motivo"},TL={post:"Publicación",comment:"Comentario",user:"Usuario"},SUPPORT_EMAIL="";
 function postMenu(pid){const p=pmap[pid];if(!p)return;const u=p.profiles||{};
-  sheet(`${hd("Opciones")}<button class="btn ghost" data-sh="${pid}">Compartir enlace</button>${p.author===me.id?`<button class="btn ghost" data-edp="${pid}">Editar texto</button><button class="btn ghost" data-delp="${pid}">Eliminar publicación</button>`:`<button class="btn ghost" data-rp="${pid}">Denunciar publicación</button><button class="btn ghost" data-bl="${p.author}">Bloquear a @${esc(u.username)}</button>`}`)}
+  sheet(`${hd("Opciones")}<button class="btn ghost${p.sv?" on":""}" data-r="save" data-p="${pid}">${p.sv?"Quitar de guardados":"Guardar"}</button><button class="btn ghost" data-sh="${pid}">Compartir enlace</button>${p.author===me.id?`<button class="btn ghost" data-edp="${pid}">Editar texto</button><button class="btn ghost" data-delp="${pid}">Eliminar publicación</button>`:`<button class="btn ghost" data-rp="${pid}">Denunciar publicación</button><button class="btn ghost" data-bl="${p.author}">Bloquear a @${esc(u.username)}</button>`}`)}
 function userMenu(id){sheet(`${hd("Opciones")}<button class="btn ghost" data-ru="${id}">Denunciar usuario</button>${muted.has(id)?`<button class="btn ghost" data-um="${id}">Dejar de silenciar</button>`:`<button class="btn ghost" data-mu="${id}">Silenciar</button>`}<button class="btn ghost" data-bl="${id}">Bloquear</button>`)}
 function delPostSheet(pid){sheet(`${hd("Eliminar publicación")}<p style="margin:0">¿Eliminar esta publicación? Se borra junto con sus comentarios y no se puede deshacer.</p><button class="btn" data-dpok="${pid}">Eliminar</button><button class="btn ghost" data-x="1">Cancelar</button>`)}
 async function delPost(pid){const p=pmap[pid]||{},{error}=await sb.from("posts").delete().eq("id",pid);if(error)return T(ERR(error));
@@ -603,7 +690,7 @@ async function unmute(uid,fromList){const{error}=await sb.from("mutes").delete()
 const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,iosWeb=()=>/iphone|ipad|ipod/i.test(navigator.userAgent),canInstall=()=>!standalone()&&(!!ipe||iosWeb());
 async function installSheet(){if(ipe){const e=ipe;ipe=null;closeSheet();e.prompt();return}sheet(`${hd("Instalar la app")}<p style="margin:0">En iPhone: toca el botón Compartir del navegador y elige <b>Agregar a inicio</b>.</p>`)}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ipe=e});addEventListener("appinstalled",()=>{ipe=null});
-if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if(!NATIVE&&"serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 function offBar(){let b=$("#off");if(!b){b=document.createElement("div");b.id="off";b.textContent="Sin conexión. Algunas cosas no cargarán.";document.body.appendChild(b)}b.style.display=navigator.onLine?"none":"block"}
 addEventListener("online",()=>{offBar();if(me&&!$("#sh")&&!$("#ml"))show(tab)});addEventListener("offline",offBar);offBar();
 
@@ -728,12 +815,18 @@ async function resetRec(){if(!confirm("¿Borrar lo que tika aprendió de lo que 
 
 /* ---------- Eventos ---------- */
 document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t){const v=e.target.closest(".vid video");if(v){if(v.paused)v.play().catch(()=>{});else v.pause()}return}const d=t.dataset;
+  if(d.r==="save"&&t.closest("#sh")){const p=pmap[d.p],was=p?!!p.sv:t.classList.contains("on");if(p)p.sv=!was;closeSheet();T(was?"Quitado de guardados":"Guardado");return react(t)}
+  if(d.mrp)return setReply(d.mrp);if(d.rplx){clearReply();return}if(d.qj){const e2=document.querySelector(`.bb[data-mid="${d.qj}"]`);if(e2)e2.scrollIntoView({block:"center",behavior:"smooth"});return}
+  if(d.pcv)return openPost(d.pcv);
+  if(t.id==="cmore")return chatMenu();if(d.cbg)return bgSheet();if(d.bgc!=null)return bgSet(d.bgc?{t:"c",v:d.bgc}:null);if(d.bgp)return bgSet({t:"p",v:d.bgp});if(t.id==="bgimg")return $("#bgf").click();
+  if(t.id==="ccam")return $("#cc").click();if(t.id==="cgal")return $("#cf").click();if(t.id==="cstk")return stkSheet();
+  if(d.sto)return sendPost(d.sto,t);if(t.id==="bn2")return notSheet();
   if(t.id==="wgo"){welcomeShow=false;return setupView()}if(t.id==="wgo2"){pre="";return route()}if(t.id==="mre")return resendMail();if(t.id==="mbk"){stopMail();return authView()}if(t.id==="cdo")return verifyCode();if(t.id==="sap"||t.id==="sap2")return $("#saf").click();
   if(d.epf)return fieldSheet(d.epf);if(d.epp)return photoMenu();if(d.epg)return $("#avf").click();if(d.epc)return $("#avc").click();if(d.epr)return avatarRemove();if(d.epm){const mm=document.querySelector("#sh .mm");return mm&&mm.remove()}if(d.epb)return editSheet();if(d.eps)return saveField(d.eps);if(d.epx)return epClose();
   if(d.lang){I18N.set(d.lang);cache={};pc={};closeSheet();return me?route():authView()}if(d.ht!=null){htab=+d.ht;cache[0]=null;return show(0)}if(d.fl)return followSheet(d.fu,d.fl);if(d.tgk)return tagSheet(tgS&&tgS.tag,d.tgk);if(d.tgm)return tagMore();if(d.mh)return msgHide(d.mh);if(d.tsoon)return soonTickets();
   if(d.m){mode=d.m;return authView()}if(t.id==="go")return doAuth();if(t.id==="fg")return forgot();if(t.id==="nr")return newPass();if(t.id==="cs")return doSetup();
   if(t.id==="lo"){closeSheet();return sb.auth.signOut()}
-  if(d.t!=null)return show(+d.t);if(t.id==="bc")return createSheet();if(t.id==="bm")return inboxSheet();
+  if(d.t!=null)return show(+d.t);if(t.id==="bc"){if(bcLong){bcLong=false;return}return createSheet()}if(t.id==="bm")return inboxSheet();
   if(d.pk){const i=$("#"+d.pk);return i&&i.click()}if(d.pkx){const i=$("#"+d.pkx);if(i){i.value="";pkShow(i)}return}if(d.x)return closeSheet();if(d.c){cmode=d.c;return createSheet()}if(t.id==="pub")return publish();
   if(t.id==="ep"){epDirty=false;return editSheet()}if(t.id==="shp")return shareProfile();if(t.id==="st"||t.id==="bs")return setSheet();if(t.id==="bn")return notSheet();if(d.vp&&vmap[d.vp])return sheet(`${hd("Video")}${card(vmap[d.vp])}`);
   if(d.k){const pt={[d.k]:!me[d.k]};if(d.k==="dm_mutual_only"&&pt.dm_mutual_only)pt.dm_followers_only=false;if(d.k==="dm_followers_only"&&pt.dm_followers_only)pt.dm_mutual_only=false;return upd(pt)}if(d.th)return upd({theme:d.th});if(t.id==="gg")return google();if(t.id==="rq")return reqSheet();
@@ -777,7 +870,7 @@ async function handleLink(){
   try{
     if(!at||!rt){linkErr=true;stopMail();return route()}
     stopMail();
-    if(t==="recovery"){recMode=true;pre="rec"}else welcomeShow=true;
+    if(t==="recovery"){recMode=true;pre="rec"}else if(t==="signup")welcomeShow=true;
     const{error}=await sb.auth.setSession({access_token:at,refresh_token:rt});
     if(error){recMode=false;pre="";welcomeShow=false;linkErr=true;return route()}
     if(t==="recovery")return recView();
@@ -785,6 +878,12 @@ async function handleLink(){
   }finally{linkBusy=false}
 }
 window.addEventListener("hashchange",handleLink);
+if(NATIVE){try{
+  const A=Capacitor.Plugins&&Capacitor.Plugins.App;
+  const goLink=u=>{try{const h=new URL(u).hash;if(!h)return;try{Capacitor.Plugins.Browser&&Capacitor.Plugins.Browser.close()}catch(_){}
+    location.hash=h;if(/^#[pu]=/.test(h))setTimeout(()=>{try{if(me)openHash()}catch(_){}},60)}catch(_){}};
+  if(A){A.addListener("backButton",async()=>{let did=false;try{did=await appBack()}catch(_){}if(!did){try{A.exitApp()}catch(_){}}});A.addListener("appUrlOpen",ev=>goLink(ev.url));A.getLaunchUrl&&A.getLaunchUrl().then(r=>r&&r.url&&goLink(r.url)).catch(()=>{})}
+}catch(_){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)handleLink()});
 window.addEventListener("pageshow",handleLink);
 
